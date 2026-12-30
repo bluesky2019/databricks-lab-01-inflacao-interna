@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Segredos e credenciais (nunca versionar)
+.env
+*.pem
+.databrickscfg
+
+# Databricks CLI / bundles locais
+.databricks/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Arquivos temporários de sistema e do Excel
+.DS_Store
+Thumbs.db
+~$*.xlsx

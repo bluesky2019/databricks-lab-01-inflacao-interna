@@ -1,0 +1,231 @@
+{
+  "datasets": [
+    {
+      "name": "a1b2c301",
+      "displayName": "kpis",
+      "queryLines": [
+        "SELECT var_acumulada, var_12m,\n",
+        "       POWER(1 + var_acumulada, 12.0 / (SELECT COUNT(*) - 1 FROM workspace.inflacao_interna.gold_indice_cesta)) - 1 AS media_anual\n",
+        "FROM workspace.inflacao_interna.gold_indice_cesta\n",
+        "ORDER BY data_referencia DESC LIMIT 1"
+      ]
+    },
+    {
+      "name": "a1b2c302",
+      "displayName": "indice_cesta",
+      "queryLines": [
+        "SELECT data_referencia, indice_cesta\n",
+        "FROM workspace.inflacao_interna.gold_indice_cesta\n",
+        "ORDER BY data_referencia"
+      ]
+    },
+    {
+      "name": "a1b2c303",
+      "displayName": "por_ano",
+      "queryLines": [
+        "SELECT CAST(ano AS STRING) AS ano, inflacao_anual\n",
+        "FROM workspace.inflacao_interna.gold_inflacao_anual\n",
+        "ORDER BY ano"
+      ]
+    },
+    {
+      "name": "a1b2c304",
+      "displayName": "categorias",
+      "queryLines": [
+        "SELECT categoria, var_acumulada, var_12m\n",
+        "FROM workspace.inflacao_interna.gold_indice_categoria\n",
+        "WHERE data_referencia = (SELECT MAX(data_referencia) FROM workspace.inflacao_interna.gold_indice_categoria)\n",
+        "ORDER BY var_acumulada DESC"
+      ]
+    },
+    {
+      "name": "a1b2c305",
+      "displayName": "ranking",
+      "queryLines": [
+        "SELECT ranking, insumo, categoria, var_acumulada, var_12m, preco_inicial, preco_atual, situacao\n",
+        "FROM workspace.inflacao_interna.gold_ranking_insumos\n",
+        "ORDER BY ranking"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "b1c2d301",
+      "displayName": "Inflação Interna",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "c1d2e301",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Controle de Inflação Interna (4 anos)\n",
+                "Cesta de 25 insumos, base dez/22 = 100. Dados de exemplo (fictícios)."
+              ]
+            }
+          },
+          "position": {"x": 0, "y": 0, "width": 6, "height": 2}
+        },
+        {
+          "widget": {
+            "name": "c1d2e302",
+            "queries": [
+              {"name": "main_query", "query": {"datasetName": "a1b2c301", "fields": [{"name": "var_acumulada", "expression": "`var_acumulada`"}], "disaggregated": true}}
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "var_acumulada",
+                  "displayName": "var_acumulada",
+                  "format": {"type": "number-percent", "decimalPlaces": {"type": "max", "places": 1}}
+                }
+              },
+              "frame": {"showTitle": true, "title": "Inflação acumulada (4 anos)"}
+            }
+          },
+          "position": {"x": 0, "y": 2, "width": 2, "height": 3}
+        },
+        {
+          "widget": {
+            "name": "c1d2e303",
+            "queries": [
+              {"name": "main_query", "query": {"datasetName": "a1b2c301", "fields": [{"name": "var_12m", "expression": "`var_12m`"}], "disaggregated": true}}
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "var_12m",
+                  "displayName": "var_12m",
+                  "format": {"type": "number-percent", "decimalPlaces": {"type": "max", "places": 1}}
+                }
+              },
+              "frame": {"showTitle": true, "title": "Inflação dos últimos 12 meses"}
+            }
+          },
+          "position": {"x": 2, "y": 2, "width": 2, "height": 3}
+        },
+        {
+          "widget": {
+            "name": "c1d2e304",
+            "queries": [
+              {"name": "main_query", "query": {"datasetName": "a1b2c301", "fields": [{"name": "media_anual", "expression": "`media_anual`"}], "disaggregated": true}}
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "media_anual",
+                  "displayName": "media_anual",
+                  "format": {"type": "number-percent", "decimalPlaces": {"type": "max", "places": 1}}
+                }
+              },
+              "frame": {"showTitle": true, "title": "Média anual composta"}
+            }
+          },
+          "position": {"x": 4, "y": 2, "width": 2, "height": 3}
+        },
+        {
+          "widget": {
+            "name": "c1d2e305",
+            "queries": [
+              {"name": "main_query", "query": {"datasetName": "a1b2c302", "fields": [{"name": "data_referencia", "expression": "`data_referencia`"}, {"name": "indice_cesta", "expression": "`indice_cesta`"}], "disaggregated": true}}
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {"fieldName": "data_referencia", "scale": {"type": "temporal"}, "displayName": "Mês"},
+                "y": {"fieldName": "indice_cesta", "scale": {"type": "quantitative"}, "displayName": "Índice da cesta (base 100)"}
+              },
+              "frame": {"showTitle": true, "title": "Índice da cesta de insumos (base 100 = dez/22)"}
+            }
+          },
+          "position": {"x": 0, "y": 5, "width": 3, "height": 7}
+        },
+        {
+          "widget": {
+            "name": "c1d2e306",
+            "queries": [
+              {"name": "main_query", "query": {"datasetName": "a1b2c303", "fields": [{"name": "ano", "expression": "`ano`"}, {"name": "inflacao_anual", "expression": "`inflacao_anual`"}], "disaggregated": true}}
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {"fieldName": "ano", "scale": {"type": "categorical"}, "displayName": "Ano"},
+                "y": {"fieldName": "inflacao_anual", "scale": {"type": "quantitative"}, "displayName": "Inflação da cesta", "format": {"type": "number-percent", "decimalPlaces": {"type": "max", "places": 1}}}
+              },
+              "frame": {"showTitle": true, "title": "Inflação da cesta por ano (dez a dez)"}
+            }
+          },
+          "position": {"x": 3, "y": 5, "width": 3, "height": 7}
+        },
+        {
+          "widget": {
+            "name": "c1d2e307",
+            "queries": [
+              {"name": "main_query", "query": {"datasetName": "a1b2c304", "fields": [{"name": "categoria", "expression": "`categoria`"}, {"name": "var_acumulada", "expression": "`var_acumulada`"}], "disaggregated": true}}
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {"fieldName": "categoria", "scale": {"type": "categorical", "sort": {"by": "y-reversed"}}, "displayName": "Categoria"},
+                "y": {"fieldName": "var_acumulada", "scale": {"type": "quantitative"}, "displayName": "Variação acumulada", "format": {"type": "number-percent", "decimalPlaces": {"type": "max", "places": 1}}}
+              },
+              "frame": {"showTitle": true, "title": "Variação acumulada por categoria"}
+            }
+          },
+          "position": {"x": 0, "y": 12, "width": 6, "height": 7}
+        },
+        {
+          "widget": {
+            "name": "c1d2e308",
+            "queries": [
+              {"name": "main_query", "query": {"datasetName": "a1b2c305", "fields": [
+                {"name": "ranking", "expression": "`ranking`"},
+                {"name": "insumo", "expression": "`insumo`"},
+                {"name": "categoria", "expression": "`categoria`"},
+                {"name": "var_acumulada", "expression": "`var_acumulada`"},
+                {"name": "var_12m", "expression": "`var_12m`"},
+                {"name": "preco_inicial", "expression": "`preco_inicial`"},
+                {"name": "preco_atual", "expression": "`preco_atual`"},
+                {"name": "situacao", "expression": "`situacao`"}
+              ], "disaggregated": true}}
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {"fieldName": "ranking", "displayName": "#", "booleanValues": ["false", "true"], "type": "integer", "displayAs": "number", "alignContent": "right", "order": 100000},
+                  {"fieldName": "insumo", "displayName": "Insumo", "booleanValues": ["false", "true"], "type": "string", "displayAs": "string", "alignContent": "left", "order": 100001},
+                  {"fieldName": "categoria", "displayName": "Categoria", "booleanValues": ["false", "true"], "type": "string", "displayAs": "string", "alignContent": "left", "order": 100002},
+                  {"fieldName": "var_acumulada", "displayName": "Var. acumulada", "booleanValues": ["false", "true"], "type": "float", "displayAs": "number", "numberFormat": "0.0%", "alignContent": "right", "order": 100003},
+                  {"fieldName": "var_12m", "displayName": "Var. 12 meses", "booleanValues": ["false", "true"], "type": "float", "displayAs": "number", "numberFormat": "0.0%", "alignContent": "right", "order": 100004},
+                  {"fieldName": "preco_inicial", "displayName": "Preço inicial", "booleanValues": ["false", "true"], "type": "float", "displayAs": "number", "numberFormat": "0.00", "alignContent": "right", "order": 100005},
+                  {"fieldName": "preco_atual", "displayName": "Preço atual", "booleanValues": ["false", "true"], "type": "float", "displayAs": "number", "numberFormat": "0.00", "alignContent": "right", "order": 100006},
+                  {"fieldName": "situacao", "displayName": "Situação", "booleanValues": ["false", "true"], "type": "string", "displayAs": "string", "alignContent": "left", "order": 100007}
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {"showTitle": true, "title": "Ranking dos insumos (maior alta acumulada primeiro)"}
+            }
+          },
+          "position": {"x": 0, "y": 19, "width": 6, "height": 12}
+        }
+      ]
+    }
+  ],
+  "uiSettings": {"theme": {"widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"}}
+}
